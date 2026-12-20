@@ -810,7 +810,7 @@ function icon(n, px) {
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('tectmap.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('tectmap.' + k, JSON.stringify(v)); } catch {} } };
 const cv = $('map'), g = cv.getContext('2d');
 let cx = 0, cz = 0, bpp = 8, W = 1, H = 1, dpr = 1, mode = 'bio', caveY = -40, pv = 0, seedTxt = '', config = {}, gen = 0, spawnPt = null, mouse = null;
-const hi = new Set((store.get('hi') ?? []).map(n => E.BIOMES.indexOf(n)).filter(i => i >= 0));
+const hi = new Set();
 let on = new Set(store.get('on') ?? ['villages', 'pillager_outposts', 'woodland_mansions', 'ocean_monuments', 'strongholds']);
 
 // ---------- workers ----------
@@ -964,7 +964,7 @@ const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 $('bios').innerHTML = E.BIOMES.map((b, i) => [NAMES[i], i, b]).sort((a, b) => a[0].localeCompare(b[0], 'pt')).map(([n, i, b]) => `<button type="button" data-b="${i}" data-q="${flat(n)} ${b.replace(/_/g, ' ')}"><i style="background:rgb(${RGB[i]})"></i><span>${n}</span><small></small></button>`).join('') + '<p hidden>Nenhum bioma com esse nome.</p>';
 const setMode = m => { if (m === mode) return; mode = m; $('modes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === m)); $('caveY').hidden = m !== 'cave'; repaint(); moved(); };
 const marks = () => { for (const b of $('bios').querySelectorAll('button')) b.setAttribute('aria-pressed', hi.has(+b.dataset.b)); $('bclr').disabled = !hi.size; };
-const setHi = () => { marks(); store.set('hi', [...hi].map(i => E.BIOMES[i])); $('bmsg').textContent = ''; repaint(); };
+const setHi = () => { marks(); $('bmsg').textContent = ''; repaint(); };
 function toggleHi(b) {
   if (hi.delete(b)) return setHi();
   hi.add(b); setHi();
